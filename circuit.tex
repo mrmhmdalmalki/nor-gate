@@ -1,0 +1,48 @@
+% ============================================================
+%  NOR gate - transistor-level realization
+%  Two NPN transistors in PARALLEL sharing one pull-up resistor.
+%    If A OR B is high -> that transistor conducts -> output to GND (0)
+%    Only if both are low -> both OFF -> output pulled to +5 V  (1)
+%  => Y = NOT(A OR B)
+%  Compile:  pdflatex circuit.tex
+% ============================================================
+\documentclass[border=12pt]{standalone}
+\usepackage{circuitikz}
+\usepackage{amsmath}
+
+\begin{document}
+\begin{circuitikz}[american, line width=0.7pt]
+
+  % ---------- Supply rail (+5 V) ----------
+  \draw (-2.5,5.5) -- (11,5.5);
+  \node[anchor=south] at (4.25,5.55) {\textbf{$V_{CC} = +5\,\mathrm{V}$}};
+
+  % ---------- transistors (parallel) ----------
+  \node[npn] (q1) at (3,2.5) {};
+  \node[npn] (q2) at (7.5,2.5) {};
+  \node[anchor=west] at ($(q1.E)+(0.45,0.15)$) {Q1};
+  \node[anchor=west] at ($(q2.E)+(0.45,0.15)$) {Q2};
+
+  % collectors tied together, shared pull-up from the midpoint
+  \draw (q1.C) -- (q2.C);
+  \coordinate (top) at ($(q1.C)!0.5!(q2.C)$);
+  \draw (top) to[R, l_={$R_C=1\,\mathrm{k}\Omega$}] (top|-0,5.5);
+  \fill (top|-0,5.5) circle (1.6pt);
+
+  % emitters -> ground
+  \draw (q1.E) -- ++(0,-1.1) node[ground]{};
+  \draw (q2.E) -- ++(0,-1.1) node[ground]{};
+
+  % input A -> Q1 base
+  \draw (-2.5,2.5) node[ocirc]{} node[left]{Input $A$}
+        to[R, l={$R_{B1}=10\,\mathrm{k}\Omega$}] (q1.B);
+
+  % input B -> Q2 base (routed underneath, vertical base resistor)
+  \draw (-2.5,0.3) node[ocirc]{} node[left]{Input $B$}
+        -- (6.2,0.3) to[R, l_={$R_{B2}=10\,\mathrm{k}\Omega$}] (6.2,2.5) -- (q2.B);
+
+  % output at the common collector
+  \draw (q2.C) -- ++(2.3,0) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
+
+\end{circuitikz}
+\end{document}
