@@ -10,6 +10,13 @@
 \usepackage{circuitikz}
 \usepackage{amsmath}
 
+% red C/B/E pin labels on a transistor (matches the physical 2N3904 legs)
+\newcommand{\pinlabels}[1]{%
+  \node[red,font=\bfseries\footnotesize,anchor=south west] at ($(#1.C)+(0.02,0.05)$){C};
+  \node[red,font=\bfseries\footnotesize,anchor=south east] at ($(#1.B)+(-0.02,0.05)$){B};
+  \node[red,font=\bfseries\footnotesize,anchor=north west] at ($(#1.E)+(0.05,-0.05)$){E};
+}
+
 \begin{document}
 \begin{circuitikz}[american, line width=0.7pt]
 
@@ -22,6 +29,7 @@
   \node[npn] (q2) at (7.5,2.5) {};
   \node[anchor=west] at ($(q1.E)+(0.45,0.15)$) {Q1};
   \node[anchor=west] at ($(q2.E)+(0.45,0.15)$) {Q2};
+  \pinlabels{q1}\pinlabels{q2}
 
   % collectors tied together, shared pull-up from the midpoint
   \draw (q1.C) -- (q2.C);
@@ -39,7 +47,7 @@
 
   % input B -> Q2 base (routed underneath, vertical base resistor)
   \draw (-2.5,0.3) node[ocirc]{} node[left]{Input $B$}
-        -- (6.2,0.3) to[R, l_={$R_{B2}=10\,\mathrm{k}\Omega$}] (6.2,2.5) -- (q2.B);
+        -- (6.0,0.3) to[R, l={$R_{B2}=10\,\mathrm{k}\Omega$}] (6.0,2.5) -- (q2.B);
 
   % output at the common collector
   \draw (q2.C) -- ++(2.3,0) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
