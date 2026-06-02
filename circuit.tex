@@ -17,8 +17,17 @@
   \node[red,font=\bfseries\footnotesize,anchor=north west] at ($(#1.E)+(0.05,-0.05)$){E};
 }
 
+% ground symbol (pic): same stroke as everything, just extra gap between bars
+\tikzset{gnd/.pic={
+  \draw
+    (0,0) -- (0,-0.18)
+    (-0.34,-0.18) -- (0.34,-0.18)
+    (-0.21,-0.37) -- (0.21,-0.37)
+    (-0.08,-0.56) -- (0.08,-0.56);
+}}
 \begin{document}
-\begin{circuitikz}[american, line width=0.7pt]
+\begin{circuitikz}[american, line width=0.8pt]
+  \ctikzset{tripoles/thickness=1, bipoles/thickness=1, logic ports/thickness=1}
 
   % ---------- Supply rail (+5 V) ----------
   \draw (-2.5,5.5) -- (11,5.5);
@@ -38,8 +47,8 @@
   \fill (top|-0,5.5) circle (1.6pt);
 
   % emitters -> ground
-  \draw (q1.E) -- ++(0,-1.1) node[ground]{};
-  \draw (q2.E) -- ++(0,-1.1) node[ground]{};
+  \draw (q1.E) -- ++(0,-1.1) pic{gnd};
+  \draw (q2.E) -- ++(0,-1.1) pic{gnd};
 
   % input A -> Q1 base
   \draw (-2.5,2.5) node[ocirc]{} node[left]{Input $A$}

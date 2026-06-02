@@ -8,7 +8,7 @@ logic circuit can be built from NOR gates alone.
 
 The OR shape with a **bubble** on the output (the bubble = inversion).
 
-<img src="images/symbol.png" width="400">
+<img src="images/symbol.png" width="460">
 
 ### Truth table
 
@@ -37,7 +37,7 @@ Two NPN transistors in **parallel**: their collectors are tied together and shar
 pull-up resistor `R_C` to `+5 V`; both emitters go to ground; each input drives one base
 through its own base resistor. The output is the common collector.
 
-<img src="images/circuit.png" width="820">
+<img src="images/circuit.png" width="900">
 
 How it works: **either** transistor that turns on drags the output down:
 
@@ -53,11 +53,11 @@ is why NOR is so fundamental: `Y = NOT(A OR B)`.
 
 Two transistors in parallel. Identify each 2N3904's legs with the pinout (flat face toward you, legs down, **E B C** left to right), then wire as in the pin-labeled schematic above.
 
-<img src="images/pinout.png" width="300">
+<img src="images/pinout.png" width="360">
 
 The wiring picture below is the same circuit drawn the way the parts physically sit on the board (each TO-92 package with its legs pointing down), so each leg maps straight to where its wire goes:
 
-<img src="images/wiring.png" width="640">
+<img src="images/wiring.png" width="900">
 
 Connect each 2N3904 as follows:
 
