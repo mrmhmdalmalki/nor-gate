@@ -1,65 +1,101 @@
 % ============================================================
-%  NOR gate - transistor-level realization
-%  Two NPN transistors in PARALLEL sharing one pull-up resistor.
-%    If A OR B is high -> that transistor conducts -> output to GND (0)
-%    Only if both are low -> both OFF -> output pulled to +5 V  (1)
-%  => Y = NOT(A OR B)
+%  NOR gate - transistor-level schematic (COMPLEMENTARY / CMOS-style)
+%  Pull-up : two 2N3906 (PNP) in SERIES   (top emitter -> +5 V)
+%  Pull-down: two 2N3904 (NPN) in PARALLEL (emitters -> GND)
+%  Each input drives one PNP and one NPN through its OWN base resistor.
+%    Output is HIGH only when BOTH inputs are LOW (both PNPs conduct);
+%    any input HIGH turns on an NPN and pulls the output LOW. => Y = NOT(A+B)
+%  Inputs and output each carry an indicator LED (220 ohm).
 %  Compile:  pdflatex circuit.tex
 % ============================================================
-\documentclass[border=12pt]{standalone}
+\documentclass[border=16pt]{standalone}
 \usepackage{circuitikz}
 \usepackage{amsmath}
+\usetikzlibrary{calc}
 
-% red C/B/E pin labels on a transistor (matches the physical 2N3904 legs)
-\newcommand{\pinlabels}[1]{%
-  \node[red,font=\bfseries\footnotesize,anchor=south west] at ($(#1.C)+(0.02,0.05)$){C};
-  \node[red,font=\bfseries\footnotesize,anchor=south east] at ($(#1.B)+(-0.02,0.05)$){B};
-  \node[red,font=\bfseries\footnotesize,anchor=north west] at ($(#1.E)+(0.05,-0.05)$){E};
+\newcommand{\pinlabelsN}[1]{%
+  \node[red,font=\bfseries\footnotesize,anchor=west] at ($(#1.C)+(0.22,0.16)$){C};
+  \node[red,font=\bfseries\footnotesize,anchor=south east] at ($(#1.B)+(-0.08,0.14)$){B};
+  \node[red,font=\bfseries\footnotesize,anchor=west] at ($(#1.E)+(0.22,-0.16)$){E};
 }
-
-% ground symbol (pic): same stroke as everything, just extra gap between bars
+\newcommand{\pinlabelsP}[1]{%
+  \node[red,font=\bfseries\footnotesize,anchor=west] at ($(#1.E)+(0.22,0.16)$){E};
+  \node[red,font=\bfseries\footnotesize,anchor=north east] at ($(#1.B)+(-0.08,-0.14)$){B};
+  \node[red,font=\bfseries\footnotesize,anchor=west] at ($(#1.C)+(0.22,-0.16)$){C};
+}
 \tikzset{gnd/.pic={
-  \draw
-    (0,0) -- (0,-0.18)
-    (-0.34,-0.18) -- (0.34,-0.18)
-    (-0.21,-0.37) -- (0.21,-0.37)
-    (-0.08,-0.56) -- (0.08,-0.56);
+  \draw (0,0) -- (0,-0.18) (-0.34,-0.18) -- (0.34,-0.18)
+        (-0.21,-0.37) -- (0.21,-0.37) (-0.08,-0.56) -- (0.08,-0.56);
 }}
+
 \begin{document}
-\begin{circuitikz}[american, line width=0.8pt]
-  \ctikzset{tripoles/thickness=1, bipoles/thickness=1, logic ports/thickness=1}
+\begin{circuitikz}[american, line width=1.1pt]
+  \ctikzset{tripoles/thickness=1, bipoles/thickness=1}
 
-  % ---------- Supply rail (+5 V) ----------
-  \draw (-2.5,5.5) -- (11,5.5);
-  \node[anchor=south] at (4.25,5.55) {\textbf{$V_{CC} = +5\,\mathrm{V}$}};
+  % ---------- supply rail (+5 V) ----------
+  \draw (-3.5,11.2) -- (16.5,11.2);
+  \node[anchor=south] at (6.5,11.25) {\textbf{$V_{CC}=+5\,\mathrm{V}$}};
 
-  % ---------- transistors (parallel) ----------
-  \node[npn] (q1) at (3,2.5) {};
-  \node[npn] (q2) at (7.5,2.5) {};
-  \node[anchor=west] at ($(q1.E)+(0.45,0.15)$) {Q1};
-  \node[anchor=west] at ($(q2.E)+(0.45,0.15)$) {Q2};
-  \pinlabels{q1}\pinlabels{q2}
+  % ===================== PULL-UP : two PNP in series =====================
+  \node[pnp] (pa) at (10,9.3) {};
+  \node[pnp] (pb) at (10,6.6) {};
+  \pinlabelsP{pa}\pinlabelsP{pb}
+  \node[font=\footnotesize,align=left,anchor=west] at (10.95,9.3) {Q3\\2N3906};
+  \node[font=\footnotesize,align=left,anchor=west] at (10.95,6.6) {Q4\\2N3906};
+  \draw (pa.E) -- (10,11.2);  \fill (10,11.2) circle (1.6pt);
+  \draw (pa.C) -- (pb.E);                 % series link (node p)
+  \node[anchor=west,font=\footnotesize] at (10.2,7.95) {$p$};
+  \draw (pb.C) -- (10,4.9);               % down to output
 
-  % collectors tied together, shared pull-up from the midpoint
-  \draw (q1.C) -- (q2.C);
-  \coordinate (top) at ($(q1.C)!0.5!(q2.C)$);
-  \draw (top) to[R, l_={$R_C=1\,\mathrm{k}\Omega$}] (top|-0,5.5);
-  \fill (top|-0,5.5) circle (1.6pt);
+  % ===================== OUTPUT node =====================
+  \coordinate (OUT) at (10,4.9);
+  \fill (OUT) circle (1.6pt);
+  \draw (OUT) -- (16.0,4.9) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
 
-  % emitters -> ground
-  \draw (q1.E) -- ++(0,-1.8) pic{gnd};
-  \draw (q2.E) -- ++(0,-1.8) pic{gnd};
+  % ===================== PULL-DOWN : two NPN in parallel =====================
+  \node[npn] (na) at (8,2.9) {};
+  \node[npn] (nb) at (12,2.9) {};
+  \pinlabelsN{na}\pinlabelsN{nb}
+  \node[font=\footnotesize,align=left,anchor=west] at (8.4,1.75) {Q1\\2N3904};
+  \node[font=\footnotesize,align=left,anchor=west] at (12.95,2.9) {Q2\\2N3904};
+  \draw (na.C) -- (8,4.9);                % collector bus
+  \draw (nb.C) -- (12,4.9);
+  \draw (8,4.9) -- (12,4.9);
+  \draw (na.E) -- (8,1.6) pic{gnd};
+  \draw (nb.E) -- (12,1.6) pic{gnd};
 
-  % input A -> Q1 base
-  \draw (-2.5,2.5) node[ocirc]{} node[left]{Input $A$}
-        to[R, l={$R_{B1}=10\,\mathrm{k}\Omega$}] (q1.B);
+  % ===================== INPUT A (drives PNP Q3 and NPN Q1) =====================
+  \draw (-3.5,8.0) node[ocirc]{} node[left]{Input $A$} -- (2.5,8.0);
+  \draw (2.5,9.3) -- (2.5,2.9);          % A rail
+  \fill (2.5,8.0) circle (1.6pt);  \fill (2.5,9.3) circle (1.6pt);  \fill (2.5,2.9) circle (1.6pt);
+  % A -> R_A1 -> PNP Q3 base
+  \draw (2.5,9.3) to[R, l={$R_{A1}=10\,\mathrm{k}\Omega$}] (pa.B);
+  % A -> R_A2 -> NPN Q1 base
+  \draw (2.5,2.9) to[R, l={$R_{A2}=10\,\mathrm{k}\Omega$}] (na.B);
+  % input LED on A
+  \draw (2.5,2.9) -- (2.5,1.6);
+  \draw (2.5,1.6) to[R, l_={$R_{inA}=220\,\Omega$}] (2.5,0.4)
+        to[leD, l_={LED$_{A}$}] (2.5,-0.8) -- (2.5,-0.85) pic{gnd};
 
-  % input B -> Q2 base (routed underneath, vertical base resistor)
-  \draw (-2.5,0.3) node[ocirc]{} node[left]{Input $B$}
-        -- (6.0,0.3) to[R, l={$R_{B2}=10\,\mathrm{k}\Omega$}] (6.0,2.5) -- (q2.B);
+  % ===================== INPUT B (drives PNP Q4 and NPN Q2) =====================
+  \draw (-3.5,6.6) node[ocirc]{} node[left]{Input $B$} -- (4.5,6.6);
+  \draw (4.5,6.6) -- (4.5,0.6);          % B rail
+  \fill (4.5,6.6) circle (1.6pt);
+  % B -> R_B1 -> PNP Q4 base
+  \draw (4.5,6.6) to[R, l={$R_{B1}=10\,\mathrm{k}\Omega$}] (pb.B);
+  % B -> R_B2 -> NPN Q2 base (routed under the NPN row, up into the gap, then to Q2)
+  \draw (4.5,0.6) -- (9.5,0.6) -- (9.5,2.9) to[R, l={$R_{B2}=10\,\mathrm{k}\Omega$}] (nb.B);
+  \fill (4.5,0.6) circle (1.6pt);
+  % input LED on B
+  \draw (6.0,0.6) -- (6.0,-0.0);
+  \fill (6.0,0.6) circle (1.6pt);
+  \draw (6.0,-0.0) to[R, l={$R_{inB}=220\,\Omega$}] (6.0,-1.2)
+        to[leD, l={LED$_{B}$}] (6.0,-2.4) -- (6.0,-2.45) pic{gnd};
 
-  % output at the common collector
-  \draw (q2.C) -- ++(2.3,0) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
+  % ===================== OUTPUT LED =====================
+  \fill (14.0,4.9) circle (1.6pt);
+  \draw (14.0,4.9) to[R, l={$R_{out}=220\,\Omega$}] (14.0,3.0)
+        to[leD, l={LED$_{\mathrm{out}}$}] (14.0,1.8) -- (14.0,1.75) pic{gnd};
 
 \end{circuitikz}
 \end{document}

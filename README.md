@@ -1,8 +1,11 @@
 # NOR Gate
 
-A NOR gate outputs `1` **only when both inputs are `0`**. It is the inverse of OR
-(`Y = A + B` with the result inverted), and is one of the two *universal* gates: any
-logic circuit can be built from NOR gates alone.
+A NOR gate outputs `1` **only when both inputs are `0`**. It is the inverse of OR, and is one
+of the two *universal* gates: any logic circuit can be built from NOR gates alone.
+
+This version is a **complementary (CMOS-style) gate** — the mirror image of the NAND gate. The
+output is **actively driven** almost rail-to-rail (`~4.8 V` / `~0.2 V`) and draws almost no
+current at rest. Each input and the output carry an indicator LED.
 
 ### Symbol
 
@@ -19,83 +22,102 @@ The OR shape with a **bubble** on the output (the bubble = inversion).
 | 1 | 0 | 0 |
 | 1 | 1 | 0 |
 
-`Y = A NOR B = NOT(A OR B)`
+`Y = A NOR B = NOT(A + B)`
 
 ---
 
 ## What `0` and `1` really mean
 
-`0` is **not** an empty wire; it is the output **actively connected to ground (0 V)**
-through a conducting transistor. `1` is the output connected to **+5 V**. A wire connected
-to *nothing* is a separate, undefined **floating** state, which we always avoid.
+`0` is the output **actively connected to ground (0 V)** through a conducting NPN transistor;
+`1` is the output **actively connected to +5 V** through the conducting PNP transistors. One
+side or the other is always holding the output, so it is strong and never floats.
 
 ---
 
 ## How it is built
 
-Two NPN transistors in **parallel**: their collectors are tied together and share a single
-pull-up resistor `R_C` to `+5 V`; both emitters go to ground; each input drives one base
-through its own base resistor. The output is the common collector.
+Four transistors, arranged exactly like a CMOS NOR (the mirror of NAND):
+
+> **Pull-up:** two **2N3906 (PNP)** in **series** (stacked) to +5 V.
+> **Pull-down:** two **2N3904 (NPN)** in **parallel** to ground.
 
 <img src="images/circuit.png" width="900">
 
-How it works: **either** transistor that turns on drags the output down:
+- **Pull-up (series PNP, Q3 + Q4):** the output can only be pulled up to `+5 V` if **both** PNPs
+  conduct — i.e. only when **A and B are both LOW**.
+- **Pull-down (parallel NPN, Q1 + Q2):** **either** NPN drags the output to ground whenever its
+  input is HIGH.
+- Each input drives **one PNP and one NPN** through its **own base resistor** (so the
+  transistors never fight — see the NOT gate's note on separate base resistors).
 
-- **A or B is `1`:** that transistor turns ON and **pulls the output to ground** → `0`.
-- **Both `0`:** both transistors OFF, so `R_C` **pulls the output up to +5 V** → `1`.
+How it works:
 
-This "parallel transistors" structure is the natural gate of resistor-transistor logic, which
-is why NOR is so fundamental: `Y = NOT(A OR B)`.
+- **Both A and B `0`:** both PNPs on (the series chain reaches +5 V), both NPNs off → output
+  **HIGH** → `1`.
+- **Either input `1`:** that NPN turns on and drags the output to ground (and the PNP chain is
+  broken) → output **LOW** → `0`.
+
+So `Y = NOT(A + B)`.
 
 ---
 
 ## Building it on a breadboard
 
-Two transistors in parallel. Identify each 2N3904's legs with the pinout (flat face toward you, legs down, **E B C** left to right), then wire as in the pin-labeled schematic above.
+Four transistors: **Q1, Q2 = 2N3904 (NPN)** and **Q3, Q4 = 2N3906 (PNP)**. All four share the
+same TO-92 pinout — flat face toward you, legs down, **E B C** from left to right:
 
 <img src="images/pinout.png" width="360">
 
-The wiring picture below is the same circuit drawn the way the parts physically sit on the board (each TO-92 package with its legs pointing down), so each leg maps straight to where its wire goes:
+The wiring picture below is the breadboard build, every connection a **colour-coded jumper**
+(see the legend). Each column of five holes in a bank is one node.
 
 <img src="images/wiring.png" width="900">
 
-Connect each 2N3904 as follows:
+Connect the four transistors as follows:
 
 | Transistor | E (emitter) | B (base) | C (collector) |
 |:-----------|:------------|:---------|:--------------|
-| **Q1** | GND | through R_B1 (10 kΩ) to Input A | joined to Q2's collector |
-| **Q2** | GND | through R_B2 (10 kΩ) to Input B | joined to Q1's collector |
+| **Q1 — 2N3904 (NPN)** | **GND** | through R_A2 (10 kΩ) to Input A | **Output Y** |
+| **Q2 — 2N3904 (NPN)** | **GND** | through R_B2 (10 kΩ) to Input B | **Output Y** |
+| **Q3 — 2N3906 (PNP, top of series)** | **+5 V** | through R_A1 (10 kΩ) to Input A | joined to Q4's emitter (node *p*) |
+| **Q4 — 2N3906 (PNP, bottom of series)** | joined to Q3's collector (node *p*) | through R_B1 (10 kΩ) to Input B | **Output Y** |
 
-The two collectors meet at **one common node**, which goes through the single R_C (1 kΩ) to +5 V and is also the Output Y.
+The **Output Y** node is where both NPN collectors and Q4's collector meet. Then add the
+indicators:
 
-Reminder: `+5 V` and `GND` are **nodes** (named connections), not physical positions, so the +5 V rail can be the top or the bottom rail of your board. If a result is wrong, the usual cause is a transistor's legs in the wrong holes, so re-check **E B C** against the pinout.
+- **Input LEDs:** Input A → R_inA (220 Ω) → LED → GND; Input B → R_inB (220 Ω) → LED → GND.
+- **Output LED:** Output Y → R_out (220 Ω) → LED → GND.
 
-Quick test: Output is +5 V only when both inputs are GND; any input at +5 V pulls the output to GND.
+Reminder: `+5 V` and `GND` are **nodes**, not physical positions. If a result is wrong, the
+usual causes are a transistor's legs in the wrong holes, or **mixing up the 2N3904 (NPN) and
+2N3906 (PNP)** — they look identical, so mark them and re-check **E B C** against the pinout.
+
+Quick test: Output is +5 V only when both inputs are GND; any input at +5 V pulls the output to
+GND.
 
 ---
 
 ## Components
 
-### Transistors: 2N3904  (×2: Q1, Q2)
+### Transistors: 2 × 2N3904 (NPN) + 2 × 2N3906 (PNP)
 
-- **Type:** **NPN** *bipolar junction transistor* (BJT), a current-controlled switch: a
-  small current into the **base** lets a much larger current flow from **collector** to
-  **emitter**. Here each transistor is used fully on/off, as a switch.
-- **Package:** TO-92 (small black half-cylinder of plastic with 3 legs).
-- **Pinout:** hold it with the **flat face toward you and the legs pointing down**, and the pins
-  are **E, B, C** (Emitter, Base, Collector) from left to right.
-- **Key ratings:** V_CE ≈ **40 V** max, I_C ≈ **200 mA** max, current gain *hFE* ≈ **100–300**.
-- **Why NPN (not PNP)?** The emitters sit at **ground**, so a HIGH (+5 V) on either base
-  turns that transistor ON and drags the shared output **down to ground**. A PNP works
-  upside-down (emitter at +5 V, on when the base is LOW) and would need the circuit re-wired.
-- **Substitutes:** 2N2222, PN2222, BC547, or any general-purpose NPN. **Re-check the pinout.**
+The 2N3904 and 2N3906 are a **complementary pair** — same TO-92 package, same **E B C** pinout,
+opposite polarity. The NPNs do the parallel pull-down; the PNPs do the series pull-up.
+
+- **Key ratings:** V_CE(O) ≈ **40 V** max, I_C ≈ **200 mA** max, current gain *hFE* ≈ **100–300**.
+- **Substitutes:** BC547 (NPN) + BC557 (PNP), or 2N2222 (NPN) + 2N2907 (PNP) — any matched pair.
+  **Re-check the pinout.**
 
 ### Resistors
 
 | Ref | Value | Job |
 |:---:|:-----:|:----|
-| R_B1, R_B2 | **10 kΩ** | **Base resistors**, one per input; limit base current while switching the transistor fully on. |
-| R_C | **1 kΩ**  | **Shared collector pull-up**, provides the HIGH (+5 V) level; either transistor can pull the output low through it. |
+| R_A1, R_A2, R_B1, R_B2 | **10 kΩ** | **Base resistors**, one per transistor; each input drives its PNP and NPN through separate resistors. |
+| R_inA, R_inB, R_out | **220 Ω** | **LED current limiters** (~13 mA). |
+
+### LEDs (×3)
+
+- Any standard indicator LED (forward voltage ≈ 1.8–2 V): one per input, one on the output.
 
 ### Power
 
@@ -108,21 +130,17 @@ Quick test: Output is +5 V only when both inputs are GND; any input at +5 V pull
 **Gate symbol.** The distinctive-shape symbol follows the ANSI/IEEE standard for logic graphic symbols:
 
 - IEEE Std 91-1984 and 91a-1991, *Graphic Symbols for Logic Functions* ([standards.ieee.org](https://standards.ieee.org/ieee/91_91a/241/)). The distinctive shapes originate from US MIL-STD-806; the international equivalent is IEC 60617-12.
-- Free explainer: Texas Instruments, *Overview of IEEE Standard 91-1984* (PDF) ([ti.com](https://www.ti.com/lit/ml/sdyz001a/sdyz001a.pdf)).
 - Symbols and truth tables overview: *Logic gate*, Wikipedia ([wikipedia.org](https://en.wikipedia.org/wiki/Logic_gate)).
 
-**Transistor circuit.** This NOR gate is the multi-transistor RTL NOR: two transistors in parallel sharing one collector pull-up resistor (parallel = OR, and the pull-up output inverts it to NOR). It follows standard transistor switch logic / RTL:
+**Transistor circuit.** This NOR is a complementary CMOS-style gate — series PNP pull-up + parallel NPN pull-down, the bipolar analogue of the CMOS NOR:
 
-- *Resistor-Transistor Logic (RTL)*, Wikipedia ([wikipedia.org](https://en.wikipedia.org/wiki/Resistor%E2%80%93transistor_logic)).
-- *NOR and NAND gates using transistor*, TheoryCircuit ([theorycircuit.com](https://theorycircuit.com/digital-electronics/nor-and-nand-gates-using-transistor/)).
-- *Logic Gates using Transistors*, Electronics Tutorials ([electronics-tutorials.ws](https://www.electronics-tutorials.ws/logic/logic-gates-using-transistors.html)).
-- P. Horowitz and W. Hill, *The Art of Electronics*, 3rd ed., Cambridge University Press, 2015 (the BJT used as a switch).
-- A. S. Sedra and K. C. Smith, *Microelectronic Circuits*, Oxford University Press (BJT switch and the logic NOT gate).
-- T. L. Floyd, *Digital Fundamentals*, Pearson (logic-gate symbols and truth tables).
+- *CMOS NOR gate*, Wikipedia ([wikipedia.org](https://en.wikipedia.org/wiki/NOR_gate#CMOS)).
+- *Push–pull / complementary output*, Wikipedia ([wikipedia.org](https://en.wikipedia.org/wiki/Push%E2%80%93pull_output)).
+- P. Horowitz and W. Hill, *The Art of Electronics*, 3rd ed., Cambridge University Press, 2015.
+- A. S. Sedra and K. C. Smith, *Microelectronic Circuits*, Oxford University Press.
+- T. L. Floyd, *Digital Fundamentals*, Pearson.
 
-**Transistor part.** 2N3904 NPN, onsemi datasheet ([PDF](https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf)), product page ([onsemi.com](https://www.onsemi.com/products/discrete-power-modules/general-purpose-and-low-vcesat-transistors/2n3904)).
-
-**Highlighted source (additional).** The exact building block this design uses, scroll-to-text highlighted on the Wikipedia RTL page: [“a common-emitter stage with a base resistor”](https://en.wikipedia.org/wiki/Resistor%E2%80%93transistor_logic#:~:text=common-emitter%20stage%20with%20a%20base%20resistor).
+**Transistor parts.** 2N3904 NPN, onsemi datasheet ([PDF](https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf)). 2N3906 PNP, onsemi datasheet ([PDF](https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf)).
 
 ---
 
@@ -131,8 +149,10 @@ Quick test: Output is +5 V only when both inputs are GND; any input at +5 V pull
 ```bash
 pdflatex circuit.tex
 pdflatex symbol.tex
-pdftoppm -png -r 600 circuit.pdf images/circuit   # -> images/circuit-1.png
-pdftoppm -png -r 600 symbol.pdf  images/symbol     # -> images/symbol-1.png
+pdflatex wiring.tex
+pdftoppm -png -r 400 circuit.pdf images/circuit   # -> images/circuit-1.png
+pdftoppm -png -r 400 symbol.pdf  images/symbol     # -> images/symbol-1.png
+pdftoppm -png -r 340 wiring.pdf  images/wiring     # -> images/wiring-1.png
 ```
 
 > Use `pdftoppm`, not `pdftocairo`, at high DPI the Cairo backend can garble the fonts.
