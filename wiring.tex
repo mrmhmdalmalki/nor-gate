@@ -3,6 +3,7 @@
 %  Four transistors:  Q1,Q2 = 2N3904 (NPN) in parallel (pull-down);
 %                      Q3,Q4 = 2N3906 (PNP) in series   (pull-up).
 %  Each input drives one NPN and one PNP through its own base resistor.
+%  Tall layout: long leads, the bottom resistors/LEDs have clear margin.
 %  Colour-coded jumper wires (see the legend); each column of five
 %  holes in a bank is one node.
 %  Compile:  pdflatex wiring.tex
@@ -41,19 +42,19 @@
 \begin{tikzpicture}[line width=1.1pt, font=\sffamily]
   \ctikzset{bipoles/thickness=1, bipoles/length=0.95cm, resistors/scale=0.9}
 
-  % ---------- board ----------
-  \fill[board,rounded corners=7pt] (0.1,1.7) rectangle (28.5,10.95);
+  % ---------- board (tall) ----------
+  \fill[board,rounded corners=7pt] (0.1,-0.4) rectangle (28.5,10.95);
   \foreach \c in {1,...,40}{
     \foreach \y in {9.0,8.4,7.8,7.2,6.6, 5.4,4.8,4.2,3.6,3.0}{
       \fill[black!16] ({0.7*\c},\y) circle (0.5mm);}}
   \fill[black!5] (0.3,5.85) rectangle (28.3,6.15);
   \foreach \c in {1,...,40}{
     \fill[red!28]  ({0.7*\c},10.6) circle (0.5mm);
-    \fill[blue!28] ({0.7*\c},2.2)  circle (0.5mm);}
+    \fill[blue!28] ({0.7*\c},0.0)  circle (0.5mm);}
   \draw[vcc]    (0.3,10.6) -- (28.3,10.6);
-  \draw[gnd!80] (0.3,2.2)  -- (28.3,2.2);
+  \draw[gnd!80] (0.3,0.0)  -- (28.3,0.0);
   \node[vcc,font=\bfseries,anchor=west] at (28.6,10.6) {$+5\,$V rail};
-  \node[gnd,font=\bfseries,anchor=west] at (28.6,2.2)  {GND rail};
+  \node[gnd,font=\bfseries,anchor=west] at (28.6,0.0)  {GND rail};
 
   % ---------- transistors:  Q1,Q2 (NPN parallel) | Q3,Q4 (PNP series) ----------
   \trans{4}{Q1}{2N3904}
@@ -62,61 +63,61 @@
   \trans{31}{Q4}{2N3906}
 
   % ===== GND: Q1, Q2 emitters (cols 4, 13) =====
-  \draw[gnd] ({0.7*4},9.0)  -- ({0.7*4},2.2);
-  \draw[gnd] ({0.7*13},9.0) -- ({0.7*13},2.2);
+  \draw[gnd] ({0.7*4},9.0)  -- ({0.7*4},0.0);
+  \draw[gnd] ({0.7*13},9.0) -- ({0.7*13},0.0);
 
-  % ===== +5 V: Q3 emitter (col22), riser offset left of the Q-tag =====
+  % ===== +5 V: Q3 emitter (col22) =====
   \draw[vcc] ({0.7*22},9.0) -- ({0.7*20},9.0) -- ({0.7*20},10.6);
 
   % ===== series link p: Q3 collector (col26) <-> Q4 emitter (col31) =====
-  \draw[mnet] ({0.7*26},9.0) -- ({0.7*26},5.4);
-  \draw[mnet] ({0.7*31},9.0) -- ({0.7*31},5.4);
-  \draw[mnet] ({0.7*26},5.4) -- ({0.7*31},5.4);
-  \fill[mnet] ({0.7*26},5.4) circle (1.4pt); \fill[mnet] ({0.7*31},5.4) circle (1.4pt);
-  \node[mnet,font=\footnotesize,anchor=south] at ({0.7*28.5},5.45) {node $p$};
+  \draw[mnet] ({0.7*26},9.0) -- ({0.7*26},5.6);
+  \draw[mnet] ({0.7*31},9.0) -- ({0.7*31},5.6);
+  \draw[mnet] ({0.7*26},5.6) -- ({0.7*31},5.6);
+  \fill[mnet] ({0.7*26},5.6) circle (1.4pt); \fill[mnet] ({0.7*31},5.6) circle (1.4pt);
+  \node[mnet,font=\footnotesize,anchor=south] at ({0.7*28.5},5.65) {node $p$};
 
   % ===== OUTPUT (violet): Q1.C(8) + Q2.C(17) + Q4.C(35) =====
-  \draw[onet] ({0.7*8},9.0)  -- ({0.7*8},4.9);
-  \draw[onet] ({0.7*17},9.0) -- ({0.7*17},4.9);
-  \draw[onet] ({0.7*35},9.0) -- ({0.7*35},4.9);
-  \draw[onet] ({0.7*8},4.9) -- (27.0,4.9);
-  \foreach \c in {8,17,35}{\fill[onet] ({0.7*\c},4.9) circle (1.4pt);}
-  \node[onet,font=\footnotesize,anchor=south] at ({0.7*26},4.95) {output};
-  \node[onet,anchor=west,font=\bfseries] at (27.1,4.9) {Output $Y=\overline{A+B}$};
-  \fill[onet] (27.0,4.9) circle (1.4pt);
+  \draw[onet] ({0.7*8},9.0)  -- ({0.7*8},5.0);
+  \draw[onet] ({0.7*17},9.0) -- ({0.7*17},5.0);
+  \draw[onet] ({0.7*35},9.0) -- ({0.7*35},5.0);
+  \draw[onet] ({0.7*8},5.0) -- (27.0,5.0);
+  \foreach \c in {8,17,35}{\fill[onet] ({0.7*\c},5.0) circle (1.4pt);}
+  \node[onet,font=\footnotesize,anchor=south] at ({0.7*26},5.05) {output};
+  \node[onet,anchor=west,font=\bfseries] at (27.1,5.0) {Output $Y=\overline{A+B}$};
+  \fill[onet] (27.0,5.0) circle (1.4pt);
 
   % ===== INPUT A (green): R_A2->Q1.B(6), R_A1->Q3.B(24), LED on col2 =====
-  \draw[anet] (-0.6,4.3) -- ({0.7*24},4.3);
-  \node[anet,anchor=east,font=\bfseries] at (-0.7,4.3) {Input $A$};
-  \fill[anet] (-0.6,4.3) circle (1.4pt);
-  \draw ({0.7*6},9.0)--({0.7*6},7.8); \draw ({0.7*6},7.8) to[R, l_=\footnotesize $R_{A2}$, -*] ({0.7*6},4.3);
-  \draw ({0.7*24},9.0)--({0.7*24},7.8); \draw ({0.7*24},7.8) to[R, l_=\footnotesize $R_{A1}$, -*] ({0.7*24},4.3);
-  \fill[anet] ({0.7*6},4.3) circle (1.4pt); \fill[anet] ({0.7*24},4.3) circle (1.4pt);
-  \fill[anet] ({0.7*2},4.3) circle (1.4pt);
-  \draw ({0.7*2},4.3) to[R, l=\footnotesize $R_{inA}$, *-] ({0.7*2},3.3);
-  \draw ({0.7*2},3.3) to[leD, l=\footnotesize LED$_A$] ({0.7*2},2.7);
-  \draw[gnd] ({0.7*2},2.7) -- ({0.7*2},2.2);
+  \draw[anet] (-0.6,4.0) -- ({0.7*24},4.0);
+  \node[anet,anchor=east,font=\bfseries] at (-0.7,4.0) {Input $A$};
+  \fill[anet] (-0.6,4.0) circle (1.4pt);
+  \draw ({0.7*6},9.0)--({0.7*6},7.8); \draw ({0.7*6},7.8) to[R, l_=\footnotesize $R_{A2}$, -*] ({0.7*6},4.0);
+  \draw ({0.7*24},9.0)--({0.7*24},7.8); \draw ({0.7*24},7.8) to[R, l_=\footnotesize $R_{A1}$, -*] ({0.7*24},4.0);
+  \fill[anet] ({0.7*6},4.0) circle (1.4pt); \fill[anet] ({0.7*24},4.0) circle (1.4pt);
+  \fill[anet] ({0.7*2},4.0) circle (1.4pt);
+  \draw ({0.7*2},4.0) to[R, l=\footnotesize $R_{inA}$, *-] ({0.7*2},2.3);
+  \draw ({0.7*2},2.3) to[leD, l=\footnotesize LED$_A$] ({0.7*2},0.7);
+  \draw[gnd] ({0.7*2},0.7) -- ({0.7*2},0.0);
 
   % ===== INPUT B (orange): R_B2->Q2.B(15), R_B1->Q4.B(33), LED on col19 =====
-  \draw[bnet] (-0.6,3.6) -- ({0.7*33},3.6);
-  \node[bnet,anchor=east,font=\bfseries] at (-0.7,3.6) {Input $B$};
-  \fill[bnet] (-0.6,3.6) circle (1.4pt);
-  \draw ({0.7*15},9.0)--({0.7*15},7.2); \draw ({0.7*15},7.2) to[R, l_=\footnotesize $R_{B2}$, -*] ({0.7*15},3.6);
-  \draw ({0.7*33},9.0)--({0.7*33},7.2); \draw ({0.7*33},7.2) to[R, l_=\footnotesize $R_{B1}$, -*] ({0.7*33},3.6);
-  \fill[bnet] ({0.7*15},3.6) circle (1.4pt); \fill[bnet] ({0.7*33},3.6) circle (1.4pt);
-  \fill[bnet] ({0.7*19},3.6) circle (1.4pt);
-  \draw ({0.7*19},3.6) to[R, l=\footnotesize $R_{inB}$, *-] ({0.7*19},3.0);
-  \draw ({0.7*19},3.0) to[leD, l=\footnotesize LED$_B$] ({0.7*19},2.5);
-  \draw[gnd] ({0.7*19},2.42) -- ({0.7*19},2.2);
+  \draw[bnet] (-0.6,3.0) -- ({0.7*33},3.0);
+  \node[bnet,anchor=east,font=\bfseries] at (-0.7,3.0) {Input $B$};
+  \fill[bnet] (-0.6,3.0) circle (1.4pt);
+  \draw ({0.7*15},9.0)--({0.7*15},7.2); \draw ({0.7*15},7.2) to[R, l_=\footnotesize $R_{B2}$, -*] ({0.7*15},3.0);
+  \draw ({0.7*33},9.0)--({0.7*33},7.2); \draw ({0.7*33},7.2) to[R, l_=\footnotesize $R_{B1}$, -*] ({0.7*33},3.0);
+  \fill[bnet] ({0.7*15},3.0) circle (1.4pt); \fill[bnet] ({0.7*33},3.0) circle (1.4pt);
+  \fill[bnet] ({0.7*19},3.0) circle (1.4pt);
+  \draw ({0.7*19},3.0) to[R, l=\footnotesize $R_{inB}$, *-] ({0.7*19},1.7);
+  \draw ({0.7*19},1.7) to[leD, l=\footnotesize LED$_B$] ({0.7*19},0.6);
+  \draw[gnd] ({0.7*19},0.55) -- ({0.7*19},0.0);
 
   % ===== OUTPUT LED (col37) =====
-  \fill[onet] ({0.7*37},4.9) circle (1.4pt);
-  \draw ({0.7*37},4.9) to[R, l=\footnotesize $R_{out}$, *-] ({0.7*37},3.6);
-  \draw ({0.7*37},3.6) to[leD, l=\footnotesize LED$_{\mathrm{out}}$] ({0.7*37},2.9);
-  \draw[gnd] ({0.7*37},2.9) -- ({0.7*37},2.2);
+  \fill[onet] ({0.7*37},5.0) circle (1.4pt);
+  \draw ({0.7*37},5.0) to[R, l=\footnotesize $R_{out}$, *-] ({0.7*37},3.1);
+  \draw ({0.7*37},3.1) to[leD, l=\footnotesize LED$_{\mathrm{out}}$] ({0.7*37},1.3);
+  \draw[gnd] ({0.7*37},1.3) -- ({0.7*37},0.0);
 
   % ---------- legend ----------
-  \begin{scope}[shift={(0.3,0.55)}]
+  \begin{scope}[shift={(0.3,-1.4)}]
     \node[anchor=west,font=\footnotesize\bfseries] at (-0.2,0.5) {Wires:};
     \draw[vcc]  (1.4,0.5)--(2.0,0.5);  \node[anchor=west,font=\footnotesize] at (2.05,0.5){+5\,V};
     \draw[gnd]  (3.4,0.5)--(4.0,0.5);  \node[anchor=west,font=\footnotesize] at (4.05,0.5){GND};

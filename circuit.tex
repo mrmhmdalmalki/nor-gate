@@ -3,12 +3,11 @@
 %  Pull-up : two 2N3906 (PNP) in SERIES   (top emitter -> +5 V)
 %  Pull-down: two 2N3904 (NPN) in PARALLEL (emitters -> GND)
 %  Each input drives one PNP and one NPN through its OWN base resistor.
-%    Output is HIGH only when BOTH inputs are LOW (both PNPs conduct);
+%    Output HIGH only when BOTH inputs LOW (both PNPs conduct);
 %    any input HIGH turns on an NPN and pulls the output LOW. => Y = NOT(A+B)
-%  Inputs and output each carry an indicator LED (220 ohm).
 %  Compile:  pdflatex circuit.tex
 % ============================================================
-\documentclass[border=16pt]{standalone}
+\documentclass[border=18pt]{standalone}
 \usepackage{circuitikz}
 \usepackage{amsmath}
 \usetikzlibrary{calc}
@@ -33,69 +32,69 @@
   \ctikzset{tripoles/thickness=1, bipoles/thickness=1}
 
   % ---------- supply rail (+5 V) ----------
-  \draw (-3.5,11.2) -- (16.5,11.2);
-  \node[anchor=south] at (6.5,11.25) {\textbf{$V_{CC}=+5\,\mathrm{V}$}};
+  \draw (-5,12) -- (22,12);
+  \node[anchor=south] at (8.5,12.05) {\textbf{$V_{CC}=+5\,\mathrm{V}$}};
 
   % ===================== PULL-UP : two PNP in series =====================
-  \node[pnp] (pa) at (10,9.3) {};
-  \node[pnp] (pb) at (10,6.6) {};
+  \node[pnp] (pa) at (12,9.5) {};
+  \node[pnp] (pb) at (12,6.9) {};
   \pinlabelsP{pa}\pinlabelsP{pb}
-  \node[font=\footnotesize,align=left,anchor=west] at (10.95,9.3) {Q3\\2N3906};
-  \node[font=\footnotesize,align=left,anchor=west] at (10.95,6.6) {Q4\\2N3906};
-  \draw (pa.E) -- (10,11.2);  \fill (10,11.2) circle (1.6pt);
+  \node[font=\footnotesize,align=left,anchor=west] at (12.95,9.5) {Q3\\2N3906};
+  \node[font=\footnotesize,align=left,anchor=west] at (12.95,6.9) {Q4\\2N3906};
+  \draw (pa.E) -- (12,12);  \fill (12,12) circle (1.6pt);
   \draw (pa.C) -- (pb.E);                 % series link (node p)
-  \node[anchor=west,font=\footnotesize] at (10.2,7.95) {$p$};
-  \draw (pb.C) -- (10,4.9);               % down to output
+  \node[anchor=west,font=\footnotesize] at (12.2,8.2) {$p$};
+  \draw (pb.C) -- (12,5.0);               % down to output
 
   % ===================== OUTPUT node =====================
-  \coordinate (OUT) at (10,4.9);
+  \coordinate (OUT) at (12,5.0);
   \fill (OUT) circle (1.6pt);
-  \draw (OUT) -- (16.0,4.9) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
 
-  % ===================== PULL-DOWN : two NPN in parallel =====================
-  \node[npn] (na) at (8,2.9) {};
-  \node[npn] (nb) at (12,2.9) {};
+  % ===================== PULL-DOWN : two NPN in parallel (well spread) =====================
+  \node[npn] (na) at (8,3.2) {};
+  \node[npn] (nb) at (16,3.2) {};
   \pinlabelsN{na}\pinlabelsN{nb}
-  \node[font=\footnotesize,align=left,anchor=west] at (8.4,1.75) {Q1\\2N3904};
-  \node[font=\footnotesize,align=left,anchor=west] at (12.95,2.9) {Q2\\2N3904};
-  \draw (na.C) -- (8,4.9);                % collector bus
-  \draw (nb.C) -- (12,4.9);
-  \draw (8,4.9) -- (12,4.9);
-  \draw (na.E) -- (8,1.6) pic{gnd};
-  \draw (nb.E) -- (12,1.6) pic{gnd};
+  \node[font=\footnotesize,align=left,anchor=west] at (8.8,2.3) {Q1\\2N3904};
+  \node[font=\footnotesize,align=left,anchor=west] at (16.95,3.2) {Q2\\2N3904};
+  \draw (na.C) -- (8,5.0);                % collector bus
+  \draw (nb.C) -- (16,5.0);
+  \draw (8,5.0) -- (16,5.0);
+  \draw (na.E) -- (8,1.7) pic{gnd};
+  \draw (nb.E) -- (16,1.7) pic{gnd};
+  % output wire to the right of Q2
+  \draw (16,5.0) -- (21,5.0) node[ocirc]{} node[right]{Output $Y=\overline{A+B}$};
 
   % ===================== INPUT A (drives PNP Q3 and NPN Q1) =====================
-  \draw (-3.5,8.0) node[ocirc]{} node[left]{Input $A$} -- (2.5,8.0);
-  \draw (2.5,9.3) -- (2.5,2.9);          % A rail
-  \fill (2.5,8.0) circle (1.6pt);  \fill (2.5,9.3) circle (1.6pt);  \fill (2.5,2.9) circle (1.6pt);
+  \draw (-5,7.4) node[ocirc]{} node[left]{Input $A$} -- (2.5,7.4);
+  \draw (2.5,9.5) -- (2.5,3.2);          % A rail
+  \fill (2.5,7.4) circle (1.6pt); \fill (2.5,9.5) circle (1.6pt); \fill (2.5,3.2) circle (1.6pt);
   % A -> R_A1 -> PNP Q3 base
-  \draw (2.5,9.3) to[R, l={$R_{A1}=10\,\mathrm{k}\Omega$}] (pa.B);
+  \draw (2.5,9.5) -- (6.0,9.5) to[R, l={$R_{A1}=10\,\mathrm{k}\Omega$}] (pa.B);
   % A -> R_A2 -> NPN Q1 base
-  \draw (2.5,2.9) to[R, l={$R_{A2}=10\,\mathrm{k}\Omega$}] (na.B);
+  \draw (2.5,3.2) -- (5.0,3.2) to[R, l_={$R_{A2}=10\,\mathrm{k}\Omega$}] (na.B);
   % input LED on A
-  \draw (2.5,2.9) -- (2.5,1.6);
-  \draw (2.5,1.6) to[R, l_={$R_{inA}=220\,\Omega$}] (2.5,0.4)
-        to[leD, l_={LED$_{A}$}] (2.5,-0.8) -- (2.5,-0.85) pic{gnd};
+  \draw (2.5,3.2) -- (2.5,2.0);
+  \draw (2.5,2.0) to[R, l_={$R_{inA}=220\,\Omega$}] (2.5,0.4)
+        to[leD, l_={LED$_{A}$}] (2.5,-1.2) -- (2.5,-1.25) pic{gnd};
 
   % ===================== INPUT B (drives PNP Q4 and NPN Q2) =====================
-  \draw (-3.5,6.6) node[ocirc]{} node[left]{Input $B$} -- (4.5,6.6);
-  \draw (4.5,6.6) -- (4.5,0.6);          % B rail
-  \fill (4.5,6.6) circle (1.6pt);
+  \draw (-5,5.8) node[ocirc]{} node[left]{Input $B$} -- (4.5,5.8);
+  \draw (4.5,6.9) -- (4.5,0.8);          % B rail
+  \fill (4.5,5.8) circle (1.6pt); \fill (4.5,6.9) circle (1.6pt); \fill (4.5,0.8) circle (1.6pt);
   % B -> R_B1 -> PNP Q4 base
-  \draw (4.5,6.6) to[R, l={$R_{B1}=10\,\mathrm{k}\Omega$}] (pb.B);
+  \draw (4.5,6.9) -- (7.0,6.9) to[R, l={$R_{B1}=10\,\mathrm{k}\Omega$}] (pb.B);
   % B -> R_B2 -> NPN Q2 base (routed under the NPN row, up into the gap, then to Q2)
-  \draw (4.5,0.6) -- (9.5,0.6) -- (9.5,2.9) to[R, l={$R_{B2}=10\,\mathrm{k}\Omega$}] (nb.B);
-  \fill (4.5,0.6) circle (1.6pt);
+  \draw (4.5,0.8) -- (13.0,0.8) -- (13.0,3.2) to[R, l={$R_{B2}=10\,\mathrm{k}\Omega$}] (nb.B);
   % input LED on B
-  \draw (6.0,0.6) -- (6.0,-0.0);
-  \fill (6.0,0.6) circle (1.6pt);
-  \draw (6.0,-0.0) to[R, l={$R_{inB}=220\,\Omega$}] (6.0,-1.2)
-        to[leD, l={LED$_{B}$}] (6.0,-2.4) -- (6.0,-2.45) pic{gnd};
+  \draw (6.0,0.8) -- (6.0,0.0);
+  \fill (6.0,0.8) circle (1.6pt);
+  \draw (6.0,0.0) to[R, l={$R_{inB}=220\,\Omega$}] (6.0,-1.6)
+        to[leD, l={LED$_{B}$}] (6.0,-3.2) -- (6.0,-3.25) pic{gnd};
 
   % ===================== OUTPUT LED =====================
-  \fill (14.0,4.9) circle (1.6pt);
-  \draw (14.0,4.9) to[R, l={$R_{out}=220\,\Omega$}] (14.0,3.0)
-        to[leD, l={LED$_{\mathrm{out}}$}] (14.0,1.8) -- (14.0,1.75) pic{gnd};
+  \fill (18.5,5.0) circle (1.6pt);
+  \draw (18.5,5.0) to[R, l={$R_{out}=220\,\Omega$}] (18.5,3.1)
+        to[leD, l={LED$_{\mathrm{out}}$}] (18.5,1.5) -- (18.5,1.45) pic{gnd};
 
 \end{circuitikz}
 \end{document}
